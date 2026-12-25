@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
+import '../models/book.dart';
+import '../validators.dart';
 
-/// Add: a Form with two fields (title, pages) that use lib/validators.dart.
-/// TODO(P2) show the error under each field; Save only when the form is valid
-/// TODO(P4) Save pops a Book back to Home
-/// TODO(P6) release what you create in this State
 class AddScreen extends StatefulWidget {
   const AddScreen({super.key});
 
@@ -12,11 +10,87 @@ class AddScreen extends StatefulWidget {
 }
 
 class _AddScreenState extends State<AddScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _titleController = TextEditingController();
+  final _pagesController = TextEditingController();
+
+  void _saveBook() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final title = _titleController.text.trim();
+    final pages = int.parse(
+      _pagesController.text.trim(),
+      radix: 10,
+    );
+
+    final book = Book(title, pages);
+
+    Navigator.pop(context, book);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _pagesController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('เพิ่มหนังสือ')),
-      body: const Center(child: Text('TODO: Add')),
+      appBar: AppBar(
+        title: const Text('เพิ่มหนังสือ'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _titleController,
+                decoration: const InputDecoration(
+                  labelText: 'ชื่อหนังสือ',
+                ),
+                validator: validateTitle,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _pagesController,
+                decoration: const InputDecoration(
+                  labelText: 'จำนวนหน้า',
+                ),
+                keyboardType: TextInputType.number,
+                validator: validatePages,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _saveBook,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF006B62),
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(
+                    double.infinity,
+                    40,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: const Text(
+                  'บันทึก',
+                  style: TextStyle(fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
